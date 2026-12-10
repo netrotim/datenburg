@@ -1,0 +1,20 @@
+import type { NextConfig } from "next";
+
+// Statischer Export: `npm run build` erzeugt den Ordner `out/`,
+// der auf jeden Webspace hochgeladen werden kann.
+// cacheComponents/partialPrefetching werden vom statischen Export nicht unterstützt.
+const nextConfig: NextConfig = {
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
