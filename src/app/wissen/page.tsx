@@ -1,5 +1,19 @@
+import {
+  ArrowLeft,
+  Camera,
+  Car,
+  CircleCheck,
+  CircleX,
+  CloudSun,
+  Magnet,
+  RadioTower,
+  Smartphone,
+  Ticket,
+  type LucideIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 
 export const metadata: Metadata = {
   title: "Wissen – Big Data im Verkehr | Datenburg",
@@ -17,14 +31,14 @@ const USES = [
   ["Maut", "Die Lkw-Maut in Deutschland wird über GPS-Geräte in den Lkw automatisch nach gefahrenen Kilometern berechnet."],
 ];
 
-const SOURCES = [
-  ["📱 Handy-GPS / Navi-Apps", "Standort, Uhrzeit, Geschwindigkeit", "Live-Verkehrslage, Staumeldungen, Reisezeiten"],
-  ["🧲 Induktionsschleifen", "Fahrzeuge, die über eine Stelle fahren", "Ampelsteuerung, Verkehrszählung"],
-  ["📷 Kameras", "Bilder von Straßen und Kreuzungen", "Fahrzeuge zählen und unterscheiden, Unfälle erkennen"],
-  ["🎫 Ticket- & Fahrgastdaten", "Fahrten, Ein- und Ausstiege in Bus und Bahn", "Fahrpläne, Takt, neue Linien"],
-  ["🚗 Fahrzeugsensoren", "Tempo, Bremsen, Airbag, Umgebung (Radar, Kamera)", "eCall-Notruf, Fahrassistenz, autonomes Fahren"],
-  ["📡 Mobilfunkdaten", "Mit welchem Funkmast ein Handy verbunden ist", "Anonymisierte Pendlerströme für die Planung"],
-  ["🌦️ Wetterdaten", "Temperatur, Regen, Glätte, Sicht", "Stau- und Unfallprognosen, Winterdienst"],
+const SOURCES: [LucideIcon, string, string, string][] = [
+  [Smartphone, "Handy-GPS / Navi-Apps", "Standort, Uhrzeit, Geschwindigkeit", "Live-Verkehrslage, Staumeldungen, Reisezeiten"],
+  [Magnet, "Induktionsschleifen", "Fahrzeuge, die über eine Stelle fahren", "Ampelsteuerung, Verkehrszählung"],
+  [Camera, "Kameras", "Bilder von Straßen und Kreuzungen", "Fahrzeuge zählen und unterscheiden, Unfälle erkennen"],
+  [Ticket, "Ticket- & Fahrgastdaten", "Fahrten, Ein- und Ausstiege in Bus und Bahn", "Fahrpläne, Takt, neue Linien"],
+  [Car, "Fahrzeugsensoren", "Tempo, Bremsen, Airbag, Umgebung (Radar, Kamera)", "eCall-Notruf, Fahrassistenz, autonomes Fahren"],
+  [RadioTower, "Mobilfunkdaten", "Mit welchem Funkmast ein Handy verbunden ist", "Anonymisierte Pendlerströme für die Planung"],
+  [CloudSun, "Wetterdaten", "Temperatur, Regen, Glätte, Sicht", "Stau- und Unfallprognosen, Winterdienst"],
 ];
 
 const PIPELINE = [
@@ -83,7 +97,7 @@ export default function WissenPage() {
     <main className="mx-auto w-full max-w-4xl p-4 sm:p-8">
       <nav className="flex flex-wrap items-center justify-between gap-3 font-mono text-sm">
         <Link href="/" className="text-phosphor underline underline-offset-4">
-          ← Zurück zum Spiel
+          <Icon as={ArrowLeft} /> Zurück zum Spiel
         </Link>
         <span className="text-foreground/50">Datenburg · Wissen</span>
       </nav>
@@ -133,9 +147,11 @@ export default function WissenPage() {
               </tr>
             </thead>
             <tbody>
-              {SOURCES.map(([source, what, use]) => (
+              {SOURCES.map(([icon, source, what, use]) => (
                 <tr key={source} className="border-t border-foreground/10">
-                  <td className="p-3 font-semibold text-white">{source}</td>
+                  <td className="p-3 font-semibold text-white">
+                    <Icon as={icon} className="mr-1 text-phosphor" /> {source}
+                  </td>
                   <td className="p-3">{what}</td>
                   <td className="p-3">{use}</td>
                 </tr>
@@ -162,13 +178,17 @@ export default function WissenPage() {
       <Section id="vor-nachteile" title="3. Welche Vor- und Nachteile gibt es?">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-phosphor/40 bg-phosphor/5 p-4">
-            <h3 className="font-mono font-bold text-phosphor">✅ Vorteile</h3>
+            <h3 className="font-mono font-bold text-phosphor">
+              <Icon as={CircleCheck} /> Vorteile
+            </h3>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               {PROS.map((p) => <li key={p}>{p}</li>)}
             </ul>
           </div>
           <div className="rounded-lg border border-alarm/40 bg-alarm/5 p-4">
-            <h3 className="font-mono font-bold text-alarm">❌ Nachteile</h3>
+            <h3 className="font-mono font-bold text-alarm">
+              <Icon as={CircleX} /> Nachteile
+            </h3>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               {CONS.map((c) => <li key={c}>{c}</li>)}
             </ul>

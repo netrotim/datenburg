@@ -22,7 +22,7 @@ Die Website wird selbst auf einer eigenen Domain veröffentlicht (kein Artifact-
 
 ## Aufbau
 - **Start (`/`)**: Titel, Name eingeben, „Schicht beginnen“.
-- **3 Schichten**, Uhr 06:00 → 09:00, je ca. 2–3 Minuten, je 4–5 Ereignisse:
+- **3 Schichten**, Uhr 06:00 → 09:00, je ca. 2–3 Minuten, je 5 Ereignisse, zufällig aus einem Pool von 12 gezogen (Themen unten sind Beispiele):
   - Schicht 1 → Frage 1 (Ampelsteuerung, Unfall/Umleitung, ÖPNV-Planung, Rettungswagen, vorausschauende Wartung)
   - Schicht 2 → Frage 2 (passende Datenquelle wählen: Handy-GPS, Induktionsschleifen, Kameras, Ticketdaten, Fahrzeugsensoren, Mobilfunkdaten, Wetter)
   - Schicht 3 → Frage 3 (Dilemmata: Versicherung kauft Daten, Polizei will Bewegungsprofil, Hackerangriff, Algorithmus schickt Verkehr durchs Wohngebiet, Gesichtserkennung)

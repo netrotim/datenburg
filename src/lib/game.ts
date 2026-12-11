@@ -1,5 +1,6 @@
 import { SHIFTS } from "@/data/shifts";
-import type { EventOption, GameEvent, SourceId } from "@/data/types";
+import type { EventOption, GameEvent, ScheduledEvent, SourceId } from "@/data/types";
+import { createRandom, drawEvents } from "./draw";
 
 /** Länge einer Schicht in Spielminuten (06:00 → 09:00). */
 export const SHIFT_MINUTES = 180;
@@ -30,7 +31,13 @@ export interface GameState {
   minute: number;
   flow: number;
   trust: number;
-  /** Index des nächsten Ereignisses in der aktuellen Schicht */
+  /** Startwert für die nächste Ziehung */
+  seed: number;
+  /** IDs aller bisher gezogenen Ereignisse (neueste am Ende), bleibt auch bei „Nochmal spielen“ erhalten */
+  seenEvents: string[];
+  /** Für die aktuelle Schicht gezogene Ereignisse */
+  events: ScheduledEvent[];
+  /** Index des nächsten Ereignisses in events */
   nextEvent: number;
   activeEvent: GameEvent | null;
   countdown: number;
@@ -40,7 +47,7 @@ export interface GameState {
 }
 
 export type Action =
-  | { type: "start"; name: string }
+  | { type: "start"; name: string; seed: number }
   | { type: "beginShift" }
   | { type: "tick" }
   | { type: "choose"; index: number }
@@ -51,26 +58,39 @@ export type Action =
 
 const MAX_NAME_LENGTH = 20;
 
-function freshShift(shift: number) {
-  return {
-    shift,
-    minute: 0,
-    flow: START_VALUE,
-    trust: START_VALUE,
-    nextEvent: 0,
-    activeEvent: null,
-    countdown: 0,
-    outcome: null,
-    gameOverReason: null,
-    usedSources: [] as SourceId[],
-  };
-}
-
 export const initialState: GameState = {
   phase: "start",
   playerName: "",
-  ...freshShift(0),
+  shift: 0,
+  minute: 0,
+  flow: START_VALUE,
+  trust: START_VALUE,
+  seed: 0,
+  seenEvents: [],
+  events: [],
+  nextEvent: 0,
+  activeEvent: null,
+  countdown: 0,
+  outcome: null,
+  gameOverReason: null,
+  usedSources: [],
 };
+
+/** Beginnt eine Schicht von vorn und zieht dafür neue Ereignisse. */
+function enterShift(state: GameState, shift: number): GameState {
+  const random = createRandom(state.seed);
+  const events = drawEvents(SHIFTS[shift].events, state.seenEvents, random);
+  const drawn = events.map((e) => e.id);
+  return {
+    ...initialState,
+    phase: "briefing",
+    playerName: state.playerName,
+    shift,
+    events,
+    seenEvents: [...state.seenEvents.filter((id) => !drawn.includes(id)), ...drawn],
+    seed: Math.floor(random() * 2 ** 32),
+  };
+}
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
@@ -101,7 +121,6 @@ function resolve(state: GameState, option: EventOption | null): GameState {
 }
 
 function tick(state: GameState): GameState {
-  const events = SHIFTS[state.shift].events;
   const minute = Math.min(SHIFT_MINUTES, state.minute + MINUTES_PER_TICK);
 
   if (state.activeEvent) {
@@ -114,7 +133,7 @@ function tick(state: GameState): GameState {
     return countdown <= 0 ? resolve(next, null) : next;
   }
 
-  const upcoming = events[state.nextEvent];
+  const upcoming = state.events[state.nextEvent];
   if (upcoming && upcoming.at <= minute) {
     return { ...state, minute, activeEvent: upcoming, countdown: ALARM_SECONDS };
   }
@@ -128,7 +147,7 @@ export function gameReducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case "start":
       if (state.phase !== "start") return state;
-      return { ...state, ...freshShift(0), phase: "briefing", playerName: normaliseName(action.name) };
+      return enterShift({ ...state, playerName: normaliseName(action.name), seed: action.seed }, 0);
 
     case "beginShift":
       if (state.phase !== "briefing") return state;
@@ -153,15 +172,15 @@ export function gameReducer(state: GameState, action: Action): GameState {
 
     case "restartShift":
       if (state.phase !== "gameover") return state;
-      return { ...state, ...freshShift(state.shift), phase: "briefing" };
+      return enterShift(state, state.shift);
 
     case "nextShift":
       if (state.phase !== "report") return state;
       if (state.shift >= SHIFTS.length - 1) return { ...state, phase: "finale" };
-      return { ...state, ...freshShift(state.shift + 1), phase: "briefing" };
+      return enterShift(state, state.shift + 1);
 
     case "reset":
-      return initialState;
+      return { ...initialState, seenEvents: state.seenEvents };
   }
 }
 

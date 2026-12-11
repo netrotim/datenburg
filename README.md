@@ -35,6 +35,8 @@ Alternativ: Projekt bei GitHub hochladen und mit Vercel oder Netlify verbinden �
 ## Texte ändern
 
 Alle Spieltexte (Ereignisse, Antworten, Punkte, Funksprüche, Schichtberichte) stehen in **`src/data/shifts.ts`**.
+Jede Schicht hat dort einen Pool von 12 Ereignissen. Pro Durchgang werden zufällig 5 davon gezogen, noch nicht gespielte zuerst. Neue Ereignisse einfach an die Liste `events` anhängen und in `src/data/scenes.ts` eine Szene mit derselben `id` ergänzen (`npm test` meldet, wenn eine fehlt).
+
 Die Wissensseite steht in `src/app/wissen/page.tsx`.
 
 Nach Änderungen prüfen:
@@ -48,7 +50,7 @@ npm run build
 
 - Maus/Touch: Antwort anklicken
 - Tastatur: `1`–`4` wählt eine Antwort, `Enter` bestätigt „Weiter“
-- 🔊-Button oben rechts schaltet den Alarmton aus
+- Lautsprecher-Button oben rechts schaltet den Alarmton aus
 
 ## Aufbau
 
@@ -56,6 +58,10 @@ npm run build
 |---|---|
 | `src/data/shifts.ts` | Alle Texte und Punktwerte |
 | `src/lib/game.ts` | Spiellogik (Uhr, Alarme, Anzeigen, Game Over) |
+| `src/lib/draw.ts` | Zufällige Auswahl der Ereignisse und Alarmzeiten |
+| `src/data/scenes.ts` | Was bei jedem Alarm und jeder Antwort live auf der Karte passiert |
+| `src/lib/traffic.ts` | Verkehrssimulation (Abstand, Ampeln, Hindernisse, Umleitungen) |
+| `src/lib/drawTraffic.ts` | Zeichnet Verkehr und Ereignisse auf die Karte |
 | `src/app/page.tsx` | Spielseite |
 | `src/components/` | Zentrale, Stadtkarte, Alarm, Overlays, Finale |
 | `src/app/wissen/page.tsx` | Wissensseite mit Quellen |

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SHIFTS } from "@/data/shifts";
+import { EVENTS_PER_SHIFT } from "./draw";
 import {
   ALARM_SECONDS,
   START_VALUE,
@@ -17,7 +18,7 @@ function play(state: GameState, ...actions: Action[]): GameState {
 
 /** Startet Schicht 1 und läuft weiter, bis der erste Alarm offen ist. */
 function untilFirstAlarm(): GameState {
-  let s = play(initialState, { type: "start", name: "Lena" }, { type: "beginShift" });
+  let s = play(initialState, { type: "start", name: "Lena", seed: 1 }, { type: "beginShift" });
   for (let i = 0; i < 200 && !s.activeEvent; i++) s = gameReducer(s, { type: "tick" });
   return s;
 }
@@ -32,13 +33,13 @@ describe("formatClock", () => {
 
 describe("gameReducer", () => {
   it("normalisiert den Spielernamen", () => {
-    expect(gameReducer(initialState, { type: "start", name: "   " }).playerName).toBe("Unbekannt");
-    expect(gameReducer(initialState, { type: "start", name: "x".repeat(30) }).playerName).toBe("x".repeat(20));
-    expect(gameReducer(initialState, { type: "start", name: " Lena " }).playerName).toBe("Lena");
+    expect(gameReducer(initialState, { type: "start", name: "   ", seed: 1 }).playerName).toBe("Unbekannt");
+    expect(gameReducer(initialState, { type: "start", name: "x".repeat(30), seed: 1 }).playerName).toBe("x".repeat(20));
+    expect(gameReducer(initialState, { type: "start", name: " Lena ", seed: 1 }).playerName).toBe("Lena");
   });
 
   it("start führt zur Einweisung von Schicht 1 mit vollen Startwerten", () => {
-    const s = gameReducer(initialState, { type: "start", name: "Lena" });
+    const s = gameReducer(initialState, { type: "start", name: "Lena", seed: 1 });
     expect(s.phase).toBe("briefing");
     expect(s.shift).toBe(0);
     expect(s.flow).toBe(START_VALUE);
@@ -48,14 +49,14 @@ describe("gameReducer", () => {
 
   it("aktiviert das erste Ereignis zu seiner Minute", () => {
     const s = untilFirstAlarm();
-    expect(s.activeEvent?.id).toBe(SHIFTS[0].events[0].id);
-    expect(s.minute).toBeGreaterThanOrEqual(SHIFTS[0].events[0].at);
+    expect(s.activeEvent).toBe(s.events[0]);
+    expect(s.minute).toBeGreaterThanOrEqual(s.events[0].at);
     expect(s.countdown).toBe(ALARM_SECONDS);
   });
 
   it("choose wendet die Werte an, begrenzt sie und zeigt das Feedback", () => {
     const alarm = untilFirstAlarm();
-    const option = SHIFTS[0].events[0].options[0];
+    const option = alarm.events[0].options[0];
     const s = play({ ...alarm, flow: 95 }, { type: "choose", index: 0 });
     expect(s.phase).toBe("feedback");
     expect(s.flow).toBe(Math.min(100, 95 + option.flow));
@@ -114,14 +115,14 @@ describe("gameReducer", () => {
   });
 
   it("nach dem letzten Ereignis und 09:00 kommt der Schichtbericht", () => {
-    const base = play(initialState, { type: "start", name: "Lena" }, { type: "beginShift" });
-    const done = { ...base, nextEvent: SHIFTS[0].events.length, minute: 179 };
+    const base = play(initialState, { type: "start", name: "Lena", seed: 1 }, { type: "beginShift" });
+    const done = { ...base, nextEvent: base.events.length, minute: 179 };
     expect(gameReducer(done, { type: "tick" }).phase).toBe("report");
     expect(gameReducer({ ...done, minute: 100 }, { type: "tick" }).phase).toBe("playing");
   });
 
   it("nextShift geht zur nächsten Schicht, nach der letzten zum Finale", () => {
-    const base = play(initialState, { type: "start", name: "Lena" });
+    const base = play(initialState, { type: "start", name: "Lena", seed: 1 });
     const report1 = { ...base, phase: "report" as const, shift: 0, flow: 12, minute: 180, nextEvent: 5 };
     const s = gameReducer(report1, { type: "nextShift" });
     expect(s.phase).toBe("briefing");
@@ -135,7 +136,7 @@ describe("gameReducer", () => {
   });
 
   it("restartShift setzt die Schicht zurück", () => {
-    const base = play(initialState, { type: "start", name: "Lena" });
+    const base = play(initialState, { type: "start", name: "Lena", seed: 1 });
     const over = {
       ...base,
       phase: "gameover" as const,
@@ -159,8 +160,32 @@ describe("gameReducer", () => {
     expect(s.playerName).toBe("Lena");
   });
 
-  it("reset führt zurück zum Start", () => {
-    const s = gameReducer(untilFirstAlarm(), { type: "reset" });
-    expect(s).toEqual(initialState);
+  it("reset führt zurück zum Start, merkt sich aber gespielte Ereignisse", () => {
+    const before = untilFirstAlarm();
+    const s = gameReducer(before, { type: "reset" });
+    expect(s).toEqual({ ...initialState, seenEvents: before.seenEvents });
+  });
+
+  it("jede Schicht zieht ihre Ereignisse aus dem eigenen Pool", () => {
+    let s = gameReducer(initialState, { type: "start", name: "Lena", seed: 7 });
+    for (let shift = 0; shift < SHIFTS.length; shift++) {
+      const pool = SHIFTS[shift].events.map((e) => e.id);
+      expect(s.shift).toBe(shift);
+      expect(s.events).toHaveLength(EVENTS_PER_SHIFT);
+      for (const e of s.events) expect(pool).toContain(e.id);
+      s = gameReducer({ ...s, phase: "report" }, { type: "nextShift" });
+    }
+    expect(s.phase).toBe("finale");
+  });
+
+  it("Neustart der Schicht und „Nochmal spielen“ bringen neue Ereignisse", () => {
+    const first = gameReducer(initialState, { type: "start", name: "Lena", seed: 3 });
+    const firstIds = first.events.map((e) => e.id);
+
+    const retry = gameReducer({ ...first, phase: "gameover" }, { type: "restartShift" });
+    for (const e of retry.events) expect(firstIds).not.toContain(e.id);
+
+    const again = play(first, { type: "reset" }, { type: "start", name: "Lena", seed: 3 });
+    for (const e of again.events) expect(firstIds).not.toContain(e.id);
   });
 });

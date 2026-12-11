@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { EVENTS_PER_SHIFT } from "@/lib/draw";
+import { ALARM_DRAIN, START_VALUE } from "@/lib/game";
 import { DATA_SOURCES, SHIFTS } from "./shifts";
+import type { GameEvent } from "./types";
 
 describe("Spielinhalte", () => {
   it("hat genau drei Schichten mit den Nummern 1, 2, 3", () => {
@@ -7,15 +10,33 @@ describe("Spielinhalte", () => {
     expect(SHIFTS.map((s) => s.number)).toEqual([1, 2, 3]);
   });
 
-  it("jede Schicht hat 4–5 Ereignisse mit aufsteigender Startzeit zwischen 5 und 150", () => {
+  it("jeder Pool reicht für zwei Durchgänge ohne Wiederholung", () => {
     for (const shift of SHIFTS) {
-      expect(shift.events.length).toBeGreaterThanOrEqual(4);
-      expect(shift.events.length).toBeLessThanOrEqual(5);
-      expect(shift.events[0].at).toBeGreaterThanOrEqual(5);
-      expect(shift.events[shift.events.length - 1].at).toBeLessThanOrEqual(150);
-      for (let i = 1; i < shift.events.length; i++) {
-        expect(shift.events[i].at).toBeGreaterThan(shift.events[i - 1].at);
-      }
+      expect(shift.events.length).toBeGreaterThanOrEqual(2 * EVENTS_PER_SHIFT);
+    }
+  });
+
+  it("jede mögliche Ziehung ist in jeder Reihenfolge schaffbar", () => {
+    // Annahme: 10 Sekunden Bedenkzeit pro Alarm. Gezählt werden nur Verluste,
+    // damit das Ergebnis nicht von der Reihenfolge abhängt.
+    const drain = 10 * ALARM_DRAIN;
+    const winnable = (events: GameEvent[], flow: number, trust: number): boolean => {
+      if (flow <= 0 || trust <= 0) return false;
+      if (events.length === 0) return true;
+      return events[0].options.some((o) =>
+        winnable(events.slice(1), flow - drain + Math.min(0, o.flow), trust + Math.min(0, o.trust)),
+      );
+    };
+    const combinations = (pool: GameEvent[], size: number): GameEvent[][] =>
+      size === 0
+        ? [[]]
+        : pool.flatMap((e, i) => combinations(pool.slice(i + 1), size - 1).map((rest) => [e, ...rest]));
+
+    for (const shift of SHIFTS) {
+      const impossible = combinations(shift.events, EVENTS_PER_SHIFT)
+        .filter((draw) => !winnable(draw, START_VALUE, START_VALUE))
+        .map((draw) => draw.map((e) => e.id).join(", "));
+      expect(impossible).toEqual([]);
     }
   });
 

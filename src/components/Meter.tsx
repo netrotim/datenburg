@@ -1,5 +1,8 @@
+import type { LucideIcon } from "lucide-react";
+import { Icon } from "./Icon";
+
 interface MeterProps {
-  icon: string;
+  icon: LucideIcon;
   label: string;
   value: number;
 }
@@ -11,7 +14,7 @@ export function Meter({ icon, label, value }: MeterProps) {
     <div className="min-w-36 flex-1">
       <div className="flex justify-between text-xs uppercase tracking-wider text-foreground/70">
         <span>
-          {icon} {label}
+          <Icon as={icon} /> {label}
         </span>
         <span className={rounded < 30 ? "text-alarm blink" : ""}>{rounded}</span>
       </div>

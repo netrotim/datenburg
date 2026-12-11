@@ -1,6 +1,19 @@
+import {
+  Backpack,
+  CircleCheck,
+  CircleX,
+  Clock,
+  House,
+  Lock,
+  Microscope,
+  TrafficCone,
+  TriangleAlert,
+  Volleyball,
+} from "lucide-react";
 import Link from "next/link";
 import { SHIFTS } from "@/data/shifts";
 import { CityMap, type MapPoint } from "./CityMap";
+import { Icon } from "./Icon";
 
 const POINTS: MapPoint[] = [
   { spot: "wohngebiet", label: "07:12" },
@@ -15,10 +28,10 @@ const POINT_TEXT = [
 ];
 
 const CONCLUSIONS = [
-  "🏠 Du wohnst im Wohngebiet Nord – dort beginnt und endet jeder Tag.",
-  "🎒 Du gehst zur Schule an der Schulstraße.",
-  "🏐 Dienstags und donnerstags hast du Training in der Sporthalle.",
-  "🕒 Du bist pünktlich: Du gehst fast immer um 07:12 Uhr los.",
+  { icon: House, text: "Du wohnst im Wohngebiet Nord – dort beginnt und endet jeder Tag." },
+  { icon: Backpack, text: "Du gehst zur Schule an der Schulstraße." },
+  { icon: Volleyball, text: "Dienstags und donnerstags hast du Training in der Sporthalle." },
+  { icon: Clock, text: "Du bist pünktlich: Du gehst fast immer um 07:12 Uhr los." },
 ];
 
 function rating(flow: number, trust: number): string {
@@ -36,8 +49,8 @@ interface FinaleProps {
 }
 
 export function Finale({ name, flow, trust, onRestart }: FinaleProps) {
-  const pros = SHIFTS[2].report.filter((l) => l.startsWith("✅")).map((l) => l.replace("✅ ", ""));
-  const cons = SHIFTS[2].report.filter((l) => l.startsWith("❌")).map((l) => l.replace("❌ ", ""));
+  const pros = SHIFTS[2].report.filter((l) => l.kind === "pro").map((l) => l.text);
+  const cons = SHIFTS[2].report.filter((l) => l.kind === "con").map((l) => l.text);
 
   return (
     <main className="mx-auto w-full max-w-4xl p-4 sm:p-8">
@@ -46,11 +59,15 @@ export function Finale({ name, flow, trust, onRestart }: FinaleProps) {
 
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-foreground/15 bg-black/40 p-4 font-mono">
-          <div className="text-xs uppercase text-foreground/60">🚦 Verkehrsfluss</div>
+          <div className="text-xs uppercase text-foreground/60">
+            <Icon as={TrafficCone} /> Verkehrsfluss
+          </div>
           <div className="text-3xl font-bold text-phosphor">{Math.round(flow)}</div>
         </div>
         <div className="rounded-lg border border-foreground/15 bg-black/40 p-4 font-mono">
-          <div className="text-xs uppercase text-foreground/60">🔒 Vertrauen</div>
+          <div className="text-xs uppercase text-foreground/60">
+            <Icon as={Lock} /> Vertrauen
+          </div>
           <div className="text-3xl font-bold text-phosphor">{Math.round(trust)}</div>
         </div>
         <p className="rounded-lg border border-foreground/15 bg-black/40 p-4 text-sm text-foreground/90 sm:col-span-1">
@@ -59,7 +76,9 @@ export function Finale({ name, flow, trust, onRestart }: FinaleProps) {
       </section>
 
       <section className="alarm-flash mt-10 rounded-xl border-2 border-alarm bg-[#14070a] p-5 sm:p-7">
-        <p className="blink font-mono text-sm font-bold uppercase tracking-widest text-alarm">⚠ Eine Sache noch …</p>
+        <p className="blink font-mono text-sm font-bold uppercase tracking-widest text-alarm">
+          <Icon as={TriangleAlert} /> Eine Sache noch …
+        </p>
         <h2 className="mt-2 text-2xl font-bold text-white">Was die Zentrale über dich weiß, {name}</h2>
         <p className="mt-2 text-foreground/90">
           Deinen Namen haben wir nie zusammen mit Daten gespeichert. Wir haben nur ein paar „anonyme“ Standortpunkte von
@@ -67,7 +86,7 @@ export function Finale({ name, flow, trust, onRestart }: FinaleProps) {
         </p>
         <div className="mt-4 grid items-start gap-4 md:grid-cols-[3fr_2fr]">
           <div className="scanlines overflow-hidden rounded-lg border border-warn/40 bg-screen p-2">
-            <CityMap flow={100} points={POINTS} showTraffic={false} />
+            <CityMap points={POINTS} />
           </div>
           <ol className="space-y-2 font-mono text-sm text-warn">
             {POINT_TEXT.map((t, i) => (
@@ -83,11 +102,15 @@ export function Finale({ name, flow, trust, onRestart }: FinaleProps) {
         <p className="mt-5 font-semibold text-white">Daraus lässt sich ablesen:</p>
         <ul className="mt-2 space-y-1 text-foreground/90">
           {CONCLUSIONS.map((c) => (
-            <li key={c}>{c}</li>
+            <li key={c.text}>
+              <Icon as={c.icon} className="mr-1 text-warn" /> {c.text}
+            </li>
           ))}
         </ul>
         <div className="mt-5 rounded-lg border border-foreground/20 bg-black/40 p-4">
-          <p className="font-mono text-xs uppercase tracking-widest text-warn">🔬 Das ist keine Übertreibung</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-warn">
+            <Icon as={Microscope} /> Das ist keine Übertreibung
+          </p>
           <p className="mt-2 leading-relaxed text-foreground/90">
             Forscher haben 2013 die Handy-Bewegungsdaten von 1,5 Millionen Menschen untersucht. Schon{" "}
             <strong className="text-white">4 Orts- und Zeitpunkte</strong> reichten, um{" "}
@@ -105,7 +128,9 @@ export function Finale({ name, flow, trust, onRestart }: FinaleProps) {
         <h2 className="font-mono text-2xl font-bold text-phosphor">Big Data im Verkehr: Vor- und Nachteile</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-phosphor/40 bg-phosphor/5 p-4">
-            <h3 className="font-mono font-bold text-phosphor">✅ Vorteile</h3>
+            <h3 className="font-mono font-bold text-phosphor">
+              <Icon as={CircleCheck} /> Vorteile
+            </h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-foreground/90">
               {pros.map((p) => (
                 <li key={p}>{p}</li>
@@ -113,7 +138,9 @@ export function Finale({ name, flow, trust, onRestart }: FinaleProps) {
             </ul>
           </div>
           <div className="rounded-lg border border-alarm/40 bg-alarm/5 p-4">
-            <h3 className="font-mono font-bold text-alarm">❌ Nachteile</h3>
+            <h3 className="font-mono font-bold text-alarm">
+              <Icon as={CircleX} /> Nachteile
+            </h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-foreground/90">
               {cons.map((c) => (
                 <li key={c}>{c}</li>

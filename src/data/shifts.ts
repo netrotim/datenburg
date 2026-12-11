@@ -1,20 +1,24 @@
+import { Camera, Car, CloudSun, Magnet, RadioTower, Smartphone, Ticket } from "lucide-react";
 import type { DataSource, Shift } from "./types";
 
 /*
  * Alle Texte des Spiels stehen in dieser Datei.
  * flow  = Änderung der Anzeige „Verkehrsfluss“ (Start: 70, Bereich 0–100)
  * trust = Änderung der Anzeige „Vertrauen“      (Start: 70, Bereich 0–100)
- * at    = Spielminute, ab der der Alarm kommt (0 = 06:00, 180 = 09:00)
+ *
+ * „events“ ist ein Pool: Pro Durchgang werden daraus zufällig einige Ereignisse
+ * gezogen (siehe EVENTS_PER_SHIFT und drawEvents in src/lib/draw.ts).
+ * Neue Ereignisse einfach an die Liste anhängen – die Reihenfolge ist egal.
  */
 
 export const DATA_SOURCES: DataSource[] = [
-  { id: "gps", icon: "📱", name: "Handy-GPS" },
-  { id: "schleife", icon: "🧲", name: "Induktionsschleifen" },
-  { id: "kamera", icon: "📷", name: "Kameras" },
-  { id: "ticket", icon: "🎫", name: "Ticket- & Fahrgastdaten" },
-  { id: "fahrzeug", icon: "🚗", name: "Fahrzeugsensoren" },
-  { id: "mobilfunk", icon: "📡", name: "Mobilfunkdaten" },
-  { id: "wetter", icon: "🌦️", name: "Wetterdaten" },
+  { id: "gps", icon: Smartphone, name: "Handy-GPS" },
+  { id: "schleife", icon: Magnet, name: "Induktionsschleifen" },
+  { id: "kamera", icon: Camera, name: "Kameras" },
+  { id: "ticket", icon: Ticket, name: "Ticket- & Fahrgastdaten" },
+  { id: "fahrzeug", icon: Car, name: "Fahrzeugsensoren" },
+  { id: "mobilfunk", icon: RadioTower, name: "Mobilfunkdaten" },
+  { id: "wetter", icon: CloudSun, name: "Wetterdaten" },
 ];
 
 export const SHIFTS: Shift[] = [
@@ -32,7 +36,6 @@ export const SHIFTS: Shift[] = [
     events: [
       {
         id: "stau-kreuzung",
-        at: 10,
         spot: "kreuzung",
         title: "Stau an der Hauptkreuzung",
         text: "An der Kreuzung Bahnhofstraße stehen 40 Autos. Die Ampel schaltet stur nach einem festen Zeitplan – egal, wie viel los ist.",
@@ -61,7 +64,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "unfall-b12",
-        at: 45,
         spot: "b12",
         title: "Unfall auf der B12",
         text: "Zwei Autos sind zusammengestoßen, eine Spur ist gesperrt. Hunderte Autofahrer sind auf dem Weg dorthin – ihre Navis wissen noch nichts davon.",
@@ -90,7 +92,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "bus-voll",
-        at: 80,
         spot: "bahnhof",
         title: "Linie 7 ist überfüllt",
         text: "Die Fahrgastzähler melden: Der Bus der Linie 7 ist zu 130 % voll. An den Haltestellen bleiben Schülerinnen und Schüler stehen.",
@@ -113,7 +114,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "rettungswagen",
-        at: 115,
         spot: "innenstadt",
         title: "Rettungswagen im Einsatz",
         text: "Ein Rettungswagen muss vom Krankenhaus quer durch die volle Innenstadt zu einem Notfall.",
@@ -136,7 +136,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "weiche",
-        at: 145,
         spot: "bahnhof",
         title: "Weiche meldet Auffälligkeiten",
         text: "Die Sensoren einer Bahnweiche zeigen: Ihr Motor braucht seit einer Woche immer mehr Strom. Noch funktioniert alles.",
@@ -156,14 +155,209 @@ export const SHIFTS: Shift[] = [
         ],
         info: "Vorausschauende Wartung (Predictive Maintenance): Sensoren an Weichen, Zügen und Bussen messen zum Beispiel Strom, Temperatur und Vibrationen. Algorithmen erkennen ungewöhnliche Muster, bevor etwas kaputtgeht. So wird repariert, bevor es zum Ausfall kommt.",
       },
+      {
+        id: "parkplatzsuche",
+        spot: "innenstadt",
+        title: "Alle suchen einen Parkplatz",
+        text: "In der Innenstadt kreisen Dutzende Autos um den Block. Dabei ist das Parkhaus am Rathaus halb leer – nur weiß das niemand.",
+        options: [
+          {
+            label: "Freie Plätze live auf Schildern und in Apps anzeigen",
+            flow: 15,
+            trust: 0,
+            source: "schleife",
+            feedback: "Die Autos fahren direkt zum Parkhaus am Rathaus. Der Suchverkehr verschwindet fast ganz.",
+          },
+          {
+            label: "Mehr Parkverbotsschilder aufstellen",
+            flow: -10,
+            trust: -5,
+            feedback: "Jetzt gibt es noch weniger Plätze – und die Autos kreisen noch länger.",
+          },
+          {
+            label: "Nichts tun – irgendwann findet jeder etwas",
+            flow: -15,
+            trust: 0,
+            feedback: "Die suchenden Autos bremsen alle anderen aus. Die Innenstadt ist verstopft.",
+          },
+        ],
+        info: "Parkleitsysteme: Sensoren an den Ein- und Ausfahrten zählen, wie viele Autos im Parkhaus stehen. Schilder und Apps zeigen live, wo noch etwas frei ist. Das spart Zeit, Sprit und Abgase, weil niemand mehr unnötig im Kreis fährt.",
+      },
+      {
+        id: "glatteis",
+        spot: "b12",
+        title: "Glatteis droht",
+        text: "Die Temperatur fällt auf null Grad, die Fahrbahn ist nass. Der Winterdienst hat nur drei Streufahrzeuge für die ganze Stadt.",
+        options: [
+          {
+            label: "Nach Wetter- und Straßendaten zuerst die glatten Stellen streuen",
+            flow: 15,
+            trust: 5,
+            source: "wetter",
+            feedback: "Die Streufahrzeuge sind zuerst an der Brücke und an der B12. Dort wäre es als Erstes glatt geworden.",
+          },
+          {
+            label: "Alle Straßen der Reihe nach streuen",
+            flow: -5,
+            trust: 0,
+            feedback: "Bis die Fahrzeuge an der B12 sind, rutschen dort schon die ersten Autos.",
+          },
+          {
+            label: "Abwarten, ob es wirklich glatt wird",
+            flow: -15,
+            trust: -5,
+            feedback: "Es wird glatt. Drei Auffahrunfälle in zehn Minuten – die B12 ist dicht.",
+          },
+        ],
+        info: "Winterdienst mit Daten: Messstationen an der Straße erfassen Temperatur, Nässe und Restsalz auf der Fahrbahn. Zusammen mit der Wettervorhersage lässt sich berechnen, wo es wann glatt wird. So wird rechtzeitig gestreut – und nur so viel Salz wie nötig.",
+      },
+      {
+        id: "konzert",
+        spot: "bahnhof",
+        title: "Großes Konzert heute Abend",
+        text: "Für das Konzert in der Arena sind 15.000 Tickets verkauft. Beim letzten Mal brach danach am Bahnhof das Chaos aus.",
+        options: [
+          {
+            label: "Andrang aus Ticketzahlen und alten Daten vorhersagen, Sonderzüge planen",
+            flow: 15,
+            trust: 5,
+            source: "ticket",
+            feedback: "Die Sonderzüge stehen genau dann bereit, wenn der große Ansturm kommt. Alle kommen gut nach Hause.",
+          },
+          {
+            label: "Den Besuchern raten, früher loszufahren",
+            flow: -5,
+            trust: 0,
+            feedback: "Bei der Anreise hilft das etwas. Nach dem Konzert wollen trotzdem alle gleichzeitig weg.",
+          },
+          {
+            label: "Normalen Fahrplan fahren",
+            flow: -15,
+            trust: -5,
+            feedback: "Tausende stehen auf dem Bahnsteig, viele rufen ein Taxi. Rund um den Bahnhof geht nichts mehr.",
+          },
+        ],
+        info: "Nachfrageprognose: Algorithmen vergleichen ein Ereignis mit ähnlichen aus der Vergangenheit – Ticketzahl, Uhrzeit, Wochentag, Wetter. Daraus berechnen sie, wann wie viele Menschen unterwegs sein werden. Verkehrsbetriebe planen damit zusätzliche Züge, Busse und Personal.",
+      },
+      {
+        id: "e-scooter",
+        spot: "bahnhof",
+        title: "Keine E-Scooter am Bahnhof",
+        text: "Morgens kommen Hunderte Pendler am Bahnhof an und suchen einen Scooter. Die stehen aber alle ungenutzt im Wohngebiet.",
+        options: [
+          {
+            label: "Nutzungsdaten auswerten und Scooter nachts passend verteilen",
+            flow: 10,
+            trust: 0,
+            source: "gps",
+            feedback: "Am nächsten Morgen stehen genug Scooter am Bahnhof. Viele Pendler lassen das Auto stehen.",
+          },
+          {
+            label: "Einfach 500 zusätzliche Scooter in die Stadt stellen",
+            flow: -5,
+            trust: -10,
+            feedback: "Jetzt stehen überall Scooter im Weg – nur am Bahnhof fehlen sie morgens immer noch.",
+          },
+          {
+            label: "Ignorieren",
+            flow: -10,
+            trust: 0,
+            feedback: "Viele Pendler fahren ab morgen wieder mit dem Auto.",
+          },
+        ],
+        info: "Sharing-Angebote: Jeder Leih-Scooter und jedes Carsharing-Auto meldet per GPS, wo es steht. Aus vielen Tausend Fahrten lernt das System, wann und wo Fahrzeuge gebraucht werden. Fachleute nennen das gezielte Umverteilen „Rebalancing“.",
+      },
+      {
+        id: "stop-and-go",
+        spot: "b12",
+        title: "Stop-and-go auf der B12",
+        text: "Es gibt keinen Unfall und keine Baustelle – trotzdem bremsen auf der vollen B12 ständig alle ab und fahren wieder an. Gleich steht alles.",
+        options: [
+          {
+            label: "Tempolimit auf den elektronischen Schildern senken",
+            flow: 15,
+            trust: 0,
+            source: "schleife",
+            feedback: "Alle fahren gleichmäßig 80. Klingt langsamer, ist aber schneller: Der Stau löst sich auf.",
+          },
+          {
+            label: "Tempolimit aufheben, damit alle schneller wegkommen",
+            flow: -15,
+            trust: -5,
+            feedback: "Die Unterschiede zwischen schnell und langsam werden größer, alle bremsen noch stärker. Der Stau ist da.",
+          },
+          {
+            label: "Abwarten",
+            flow: -10,
+            trust: 0,
+            feedback: "Eine einzige starke Bremsung reicht, und hinten steht alles.",
+          },
+        ],
+        info: "Verkehrsbeeinflussung: Sensoren messen, wie viele Fahrzeuge wie schnell unterwegs sind. Wird es zu dicht, senken elektronische Schilder automatisch das Tempolimit. Wenn alle ähnlich schnell fahren, wird weniger gebremst – so entstehen weniger „Staus aus dem Nichts“ und weniger Auffahrunfälle.",
+      },
+      {
+        id: "paketdienst",
+        spot: "wohngebiet",
+        title: "Lieferwagen überall",
+        text: "Im Wohngebiet blockieren Lieferwagen die Straßen. Manche fahren dreimal am Tag durch dieselbe Straße.",
+        options: [
+          {
+            label: "Mit den Paketdiensten Touren aus Daten berechnen lassen",
+            flow: 10,
+            trust: 5,
+            source: "gps",
+            feedback: "Die Touren werden gebündelt. Es sind weniger Lieferwagen unterwegs, und die Pakete kommen sogar früher an.",
+          },
+          {
+            label: "Lieferwagen im Wohngebiet komplett verbieten",
+            flow: -5,
+            trust: -10,
+            feedback: "Jetzt fahren alle selbst mit dem Auto zur Paketstation – und beschweren sich bei dir.",
+          },
+          {
+            label: "Nichts unternehmen",
+            flow: -10,
+            trust: 0,
+            feedback: "Die Lieferwagen stehen weiter in zweiter Reihe, der Bus kommt nicht durch.",
+          },
+        ],
+        info: "Logistik: Schon bei 10 Adressen gibt es über 3 Millionen mögliche Reihenfolgen. Algorithmen suchen mit Adressen, Verkehrslage und Zeitfenstern sehr gute Touren heraus. Das spart Kilometer, Zeit und Sprit.",
+      },
+      {
+        id: "unfallschwerpunkt",
+        spot: "schule",
+        title: "Schon wieder fast ein Unfall",
+        text: "An der Schulstraße gab es in diesem Jahr mehrere Unfälle mit Fahrrädern. Niemand weiß genau, woran es liegt.",
+        options: [
+          {
+            label: "Alle Unfalldaten auswerten und die Ursache suchen",
+            flow: 5,
+            trust: 10,
+            feedback: "Das Muster ist klar: Fast alle Unfälle passieren morgens beim Rechtsabbiegen. Radfahrer bekommen jetzt früher Grün.",
+          },
+          {
+            label: "Ein Warnschild aufstellen",
+            flow: -5,
+            trust: 0,
+            feedback: "Nach ein paar Tagen achtet niemand mehr darauf. Die Ursache ist immer noch unbekannt.",
+          },
+          {
+            label: "Das war bestimmt Zufall",
+            flow: -10,
+            trust: -10,
+            feedback: "Kurz darauf passiert der nächste Unfall. Die Straße ist gesperrt, die Eltern sind wütend.",
+          },
+        ],
+        info: "Unfallschwerpunkte erkennen: Die Polizei erfasst zu Unfällen Ort, Uhrzeit und Hergang. Legt man viele Unfälle auf eine Karte, werden Muster sichtbar, die man bei einem einzelnen Unfall nie sehen würde. In Deutschland kann sich jeder im Online-„Unfallatlas“ der Statistischen Ämter ansehen, wo es kracht.",
+      },
     ],
     report: [
-      "Verkehrssteuerung: Ampeln passen ihre Grünphasen an den echten Verkehr an (grüne Welle).",
-      "Stauerkennung und Prognose: Navi-Apps erkennen Staus live und berechnen Umleitungen.",
-      "Planung von Bus und Bahn: Fahrgastzahlen zeigen, wo Busse fehlen oder der Takt zu dünn ist.",
-      "Rettung und Sicherheit: Einsatzfahrzeuge bekommen automatisch Grün.",
-      "Vorausschauende Wartung: Sensoren melden Verschleiß, bevor Weichen, Züge oder Busse ausfallen.",
-      "Außerdem: autonomes Fahren, Carsharing, E-Scooter und Paketdienste funktionieren nur mit großen Datenmengen.",
+      { text: "Verkehrssteuerung: Ampeln passen ihre Grünphasen an den echten Verkehr an (grüne Welle)." },
+      { text: "Stauerkennung und Prognose: Navi-Apps erkennen Staus live und berechnen Umleitungen." },
+      { text: "Planung von Bus und Bahn: Fahrgastzahlen zeigen, wo Busse fehlen oder der Takt zu dünn ist." },
+      { text: "Rettung und Sicherheit: Einsatzfahrzeuge bekommen automatisch Grün." },
+      { text: "Vorausschauende Wartung: Sensoren melden Verschleiß, bevor Weichen, Züge oder Busse ausfallen." },
+      { text: "Außerdem: autonomes Fahren, Carsharing, E-Scooter und Paketdienste funktionieren nur mit großen Datenmengen." },
     ],
   },
 
@@ -171,6 +365,7 @@ export const SHIFTS: Shift[] = [
   {
     number: 2,
     question: "Welche Daten werden gesammelt – und wie werden sie genutzt?",
+    asksForSource: true,
     briefing: [
       "Gut gemacht gestern! Heute wird es technischer.",
       "Wir haben viele Datenquellen: Handys, Sensoren in der Straße, Kameras, Autos, Tickets, Mobilfunk und Wetter.",
@@ -180,27 +375,26 @@ export const SHIFTS: Shift[] = [
     events: [
       {
         id: "wo-stau",
-        at: 10,
         spot: "b12",
         title: "Wo genau ist der Stau?",
         text: "Auf der Umgehungsstraße wird es langsam. Dort gibt es aber keine Ampeln und keine Kameras. Welche Daten zeigen dir trotzdem, wie schnell die Autos fahren?",
         options: [
           {
-            label: "📱 Handy-GPS",
+            label: "Handy-GPS",
             flow: 15,
             trust: 0,
             source: "gps",
             feedback: "Richtig! Viele Handys und Navis melden regelmäßig ihre Position. Aus Ort und Zeit ergibt sich die Geschwindigkeit – überall, wo Menschen unterwegs sind.",
           },
           {
-            label: "🌦️ Wetterdaten",
+            label: "Wetterdaten",
             flow: -15,
             trust: 0,
             source: "wetter",
             feedback: "Das Wetter erklärt vielleicht, warum es langsam ist – aber nicht, wo genau der Stau steht.",
           },
           {
-            label: "🎫 Ticket- & Fahrgastdaten",
+            label: "Ticket- & Fahrgastdaten",
             flow: -15,
             trust: 0,
             source: "ticket",
@@ -211,27 +405,26 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "ampel-zaehlen",
-        at: 45,
         spot: "schule",
         title: "Ampel an der Schulstraße",
         text: "Die neue Ampel an der Schulstraße soll der Seitenstraße nur dann Grün geben, wenn dort wirklich ein Auto wartet. Woher weiß die Ampel das?",
         options: [
           {
-            label: "🧲 Induktionsschleife in der Fahrbahn",
+            label: "Induktionsschleife in der Fahrbahn",
             flow: 15,
             trust: 0,
             source: "schleife",
             feedback: "Genau! Eine Drahtschleife unter dem Asphalt merkt, wenn ein Fahrzeug darübersteht. Die Ampel weiß: Hier wartet jemand.",
           },
           {
-            label: "📱 Handy-GPS",
+            label: "Handy-GPS",
             flow: -5,
             trust: 0,
             source: "gps",
             feedback: "Nicht in jedem Auto läuft ein Handy mit Navi, und GPS ist auf ein paar Meter ungenau. Für eine einzelne Ampel braucht man einen Sensor direkt vor Ort.",
           },
           {
-            label: "📡 Mobilfunkdaten",
+            label: "Mobilfunkdaten",
             flow: -15,
             trust: 0,
             source: "mobilfunk",
@@ -242,27 +435,26 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "bruecke-zaehlen",
-        at: 80,
         spot: "innenstadt",
         title: "Wer fährt über die Brücke?",
         text: "Die alte Brücke soll saniert werden. Die Stadt muss wissen, wie viele Lkw, Autos und Fahrräder täglich darüberfahren.",
         options: [
           {
-            label: "📷 Kameras mit Bilderkennung",
+            label: "Kameras mit Bilderkennung",
             flow: 15,
             trust: 0,
             source: "kamera",
             feedback: "Richtig! Die Kamera erkennt automatisch, ob ein Lkw, ein Auto oder ein Fahrrad vorbeikommt, und zählt mit.",
           },
           {
-            label: "🧲 Induktionsschleifen",
+            label: "Induktionsschleifen",
             flow: -5,
             trust: 0,
             source: "schleife",
             feedback: "Schleifen zählen Fahrzeuge, aber Fahrräder erkennen sie schlecht – und Lkw und Auto unterscheiden sie nur grob.",
           },
           {
-            label: "🌦️ Wetterdaten",
+            label: "Wetterdaten",
             flow: -15,
             trust: 0,
             source: "wetter",
@@ -273,27 +465,26 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "pendler",
-        at: 115,
         spot: "wohngebiet",
         title: "Neue Buslinie geplant",
         text: "Die Stadt plant eine neue Buslinie. Dafür muss sie wissen: Aus welchen Stadtteilen fahren morgens die meisten Menschen wohin – egal ob mit Auto, Rad oder Bus?",
         options: [
           {
-            label: "📡 Mobilfunkdaten",
+            label: "Mobilfunkdaten",
             flow: 15,
             trust: 0,
             source: "mobilfunk",
             feedback: "Richtig! Mobilfunkanbieter sehen, mit welchem Funkmast sich Handys verbinden. Anonymisiert und zusammengefasst ergibt das Pendlerströme zwischen den Stadtteilen.",
           },
           {
-            label: "🎫 Ticket- & Fahrgastdaten",
+            label: "Ticket- & Fahrgastdaten",
             flow: -5,
             trust: 0,
             source: "ticket",
             feedback: "Ticketdaten zeigen nur Menschen, die schon Bus fahren – nicht die, die heute noch mit dem Auto unterwegs sind.",
           },
           {
-            label: "🌦️ Wetterdaten",
+            label: "Wetterdaten",
             flow: -15,
             trust: 0,
             source: "wetter",
@@ -304,27 +495,26 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "ecall",
-        at: 145,
         spot: "b12",
         title: "Unfall – aber niemand ruft an",
         text: "Auf der Landstraße hinter der B12 ist ein Auto gegen einen Baum gefahren. Die Fahrerin ist bewusstlos, niemand hat es gesehen. Wie erfährt die Zentrale trotzdem sofort davon?",
         options: [
           {
-            label: "🚗 Fahrzeugsensoren (eCall)",
+            label: "Fahrzeugsensoren (eCall)",
             flow: 10,
             trust: 10,
             source: "fahrzeug",
             feedback: "Richtig! Das Auto erkennt den Aufprall, zum Beispiel über den Airbag-Sensor, und wählt automatisch die 112 – mit genauem Standort.",
           },
           {
-            label: "📷 Kameras",
+            label: "Kameras",
             flow: -10,
             trust: -5,
             source: "kamera",
             feedback: "An der Landstraße hängt keine Kamera – und Kameras rufen keinen Notarzt.",
           },
           {
-            label: "📡 Mobilfunkdaten",
+            label: "Mobilfunkdaten",
             flow: -10,
             trust: -5,
             source: "mobilfunk",
@@ -333,16 +523,226 @@ export const SHIFTS: Shift[] = [
         ],
         info: "Fahrzeugdaten: Moderne Autos haben Dutzende Sensoren für Geschwindigkeit, Bremsen, Airbag, Kameras und Radar. Seit 2018 müssen neue Automodelle in der EU das Notrufsystem eCall haben, das nach einem schweren Unfall automatisch den Notruf wählt. Hersteller sammeln außerdem Fahrdaten, um Autos zu verbessern und autonomes Fahren zu entwickeln.",
       },
+      {
+        id: "nachtbus",
+        spot: "bahnhof",
+        title: "Lohnt sich der Nachtbus?",
+        text: "Der Nachtbus N3 soll gekürzt werden. Vorher willst du wissen, an welchen Haltestellen nachts wirklich Leute ein- und aussteigen.",
+        options: [
+          {
+            label: "Ticket- & Fahrgastdaten",
+            flow: 15,
+            trust: 0,
+            source: "ticket",
+            feedback: "Richtig! Die Zähler an den Türen zeigen: Drei Haltestellen nutzt nachts fast niemand, zwei andere sind voll. Der Bus fährt jetzt eine bessere Strecke.",
+          },
+          {
+            label: "Mobilfunkdaten",
+            flow: -5,
+            trust: 0,
+            source: "mobilfunk",
+            feedback: "Die zeigen nur grob, wo sich Handys bewegen – aber nicht, wer an welcher Haltestelle in den Bus steigt.",
+          },
+          {
+            label: "Induktionsschleifen",
+            flow: -15,
+            trust: 0,
+            source: "schleife",
+            feedback: "Die Schleife merkt zwar, dass ein Bus darüberfährt – aber nicht, wie viele Leute darin sitzen.",
+          },
+        ],
+        info: "Ticket- und Fahrgastdaten: Sensoren an den Türen zählen, wie viele Menschen ein- und aussteigen. Digitale Tickets zeigen zusätzlich, welche Strecken gefragt sind. Für die Planung reicht die Anzahl – wer genau im Bus saß, muss dafür niemand wissen.",
+      },
+      {
+        id: "starkregen",
+        spot: "innenstadt",
+        title: "Unterführung in Gefahr",
+        text: "Die Unterführung in der Innenstadt läuft bei starkem Regen schnell voll. Welche Daten helfen dir, sie zu sperren, bevor Autos darin stecken bleiben?",
+        options: [
+          {
+            label: "Wetterdaten",
+            flow: 15,
+            trust: 0,
+            source: "wetter",
+            feedback: "Richtig! Das Regenradar zeigt: In 30 Minuten kommt ein Wolkenbruch. Du sperrst rechtzeitig und leitest um.",
+          },
+          {
+            label: "Kameras",
+            flow: -5,
+            trust: 0,
+            source: "kamera",
+            feedback: "Die Kamera zeigt das Wasser erst, wenn es schon da ist. Für eine Vorwarnung ist das zu spät.",
+          },
+          {
+            label: "Ticket- & Fahrgastdaten",
+            flow: -15,
+            trust: 0,
+            source: "ticket",
+            feedback: "Fahrkarten wissen nichts über Regen. Zwei Autos bleiben im Wasser stecken.",
+          },
+        ],
+        info: "Wetterdaten kommen von Messstationen, Satelliten und Regenradar. Regen, Schnee, Nebel und Glätte beeinflussen den Verkehr stark. Deshalb werden Wetterdaten mit Verkehrsdaten kombiniert: So lassen sich Staus, Unfallgefahr und Sperrungen vorhersagen, bevor etwas passiert.",
+      },
+      {
+        id: "schlagloch",
+        spot: "wohngebiet",
+        title: "Wo sind die Schlaglöcher?",
+        text: "Nach dem Winter sind viele Straßen kaputt. Alle 400 Kilometer abzulaufen dauert Monate. Welche Daten verraten dir die schlimmsten Stellen?",
+        options: [
+          {
+            label: "Fahrzeugsensoren",
+            flow: 15,
+            trust: 0,
+            source: "fahrzeug",
+            feedback: "Richtig! Fahrzeuge der Stadt messen jede Erschütterung. Wo es bei vielen Fahrten rumpelt, ist ein Schlagloch.",
+          },
+          {
+            label: "Handy-GPS",
+            flow: -5,
+            trust: 0,
+            source: "gps",
+            feedback: "GPS zeigt, wo jemand langsamer fährt. Ob das an einem Schlagloch, einer Ampel oder einer Katze liegt, weißt du nicht.",
+          },
+          {
+            label: "Mobilfunkdaten",
+            flow: -15,
+            trust: 0,
+            source: "mobilfunk",
+            feedback: "Ein Funkmast merkt nicht, ob die Straße kaputt ist.",
+          },
+        ],
+        info: "Fahrzeuge als Messstationen: Beschleunigungssensoren spüren Stöße, das GPS liefert den Ort dazu. Eine einzelne Messung ist ungenau, aber wenn viele Fahrzeuge an derselben Stelle einen Stoß melden, ist die Sache klar. Das ist typisch für Big Data: Die Menge macht die Daten zuverlässig.",
+      },
+      {
+        id: "tunnel",
+        spot: "b12",
+        title: "Etwas liegt auf der Fahrbahn",
+        text: "Im Tunnel der B12 soll ein Gegenstand auf der Straße liegen. Welche Datenquelle zeigt dir sofort, was dort los ist?",
+        options: [
+          {
+            label: "Kameras",
+            flow: 15,
+            trust: 0,
+            source: "kamera",
+            feedback: "Richtig! Auf dem Bild siehst du eine verlorene Matratze. Die Spur wird gesperrt, nach fünf Minuten ist sie weg.",
+          },
+          {
+            label: "Induktionsschleifen",
+            flow: -5,
+            trust: 0,
+            source: "schleife",
+            feedback: "Du siehst nur, dass weniger Autos durchfahren – aber nicht, warum. Und eine Matratze erkennt die Schleife nicht.",
+          },
+          {
+            label: "Handy-GPS",
+            flow: -15,
+            trust: 0,
+            source: "gps",
+            feedback: "Im Tunnel gibt es kaum GPS-Empfang – und einen Gegenstand würde es ohnehin nicht zeigen.",
+          },
+        ],
+        info: "Kameras in Tunneln: In vielen Tunneln überwacht eine Bilderkennung die Fahrbahn. Sie schlägt automatisch Alarm, wenn ein Auto stehen bleibt, etwas auf der Straße liegt oder Rauch zu sehen ist. Ein Mensch prüft dann das Bild und entscheidet, ob gesperrt wird.",
+      },
+      {
+        id: "ankunftszeit",
+        spot: "innenstadt",
+        title: "Wie lange dauert die Fahrt?",
+        text: "Auf der Anzeigetafel soll stehen: „Innenstadt bis Autobahn: … Minuten“. Die Strecke führt über viele verschiedene Straßen. Woher kommt die aktuelle Fahrzeit?",
+        options: [
+          {
+            label: "Handy-GPS",
+            flow: 15,
+            trust: 0,
+            source: "gps",
+            feedback: "Richtig! Aus den Positionen der Handys, die gerade auf der Strecke unterwegs sind, ergibt sich die echte Fahrzeit: 17 Minuten.",
+          },
+          {
+            label: "Induktionsschleifen",
+            flow: -5,
+            trust: 0,
+            source: "schleife",
+            feedback: "Schleifen messen nur an einzelnen Punkten. Was dazwischen passiert, kannst du nur schätzen.",
+          },
+          {
+            label: "Ticket- & Fahrgastdaten",
+            flow: -15,
+            trust: 0,
+            source: "ticket",
+            feedback: "Damit erfährst du etwas über Busse und Bahnen, aber nicht über die Fahrzeit mit dem Auto.",
+          },
+        ],
+        info: "Reisezeiten berechnen: Das Navi teilt eine Strecke in viele kurze Abschnitte. Für jeden Abschnitt kennt es das aktuelle Tempo aus GPS-Daten und typische Werte für diese Uhrzeit. Alles zusammengezählt ergibt die Ankunftszeit – und sie wird während der Fahrt ständig neu berechnet.",
+      },
+      {
+        id: "stadtfest",
+        spot: "innenstadt",
+        title: "Woher kommen die Besucher?",
+        text: "Zum Stadtfest kamen letztes Jahr Zehntausende. Für die Planung von Parkplätzen und Zügen willst du wissen, aus welchen Regionen sie anreisen.",
+        options: [
+          {
+            label: "Mobilfunkdaten",
+            flow: 15,
+            trust: 0,
+            source: "mobilfunk",
+            feedback: "Richtig! Die zusammengefassten Daten zeigen: Ein Drittel kommt aus der Nachbarstadt. Dorthin fahren jetzt mehr Züge.",
+          },
+          {
+            label: "Kameras",
+            flow: -5,
+            trust: 0,
+            source: "kamera",
+            feedback: "Kameras können zählen, wie voll es ist – aber nicht, woher die Leute angereist sind.",
+          },
+          {
+            label: "Wetterdaten",
+            flow: -15,
+            trust: 0,
+            source: "wetter",
+            feedback: "Damit weißt du, ob es regnet. Woher die Gäste kommen, bleibt unbekannt.",
+          },
+        ],
+        info: "Besucherströme aus Mobilfunkdaten: Ausgewertet wird, wie viele Handys aus welcher Region in einem Gebiet auftauchen. Damit niemand erkennbar ist, werden die Daten zu Gruppen zusammengefasst und sehr kleine Gruppen weggelassen. Das Ergebnis ist grob – für die Planung aber völlig ausreichend.",
+      },
+      {
+        id: "dauerzaehlung",
+        spot: "kreuzung",
+        title: "Zählen rund um die Uhr",
+        text: "Du willst für die Hauptkreuzung wissen, wie viele Fahrzeuge pro Stunde darüberfahren – jeden Tag, bei Nacht und Nebel, und möglichst jedes einzelne.",
+        options: [
+          {
+            label: "Induktionsschleifen",
+            flow: 15,
+            trust: 0,
+            source: "schleife",
+            feedback: "Richtig! Die Schleifen liegen schon in der Fahrbahn und zählen bei jedem Wetter – ganz ohne persönliche Daten.",
+          },
+          {
+            label: "Handy-GPS",
+            flow: -5,
+            trust: 0,
+            source: "gps",
+            feedback: "Damit erfasst du nur einen Teil der Autos. Für das Tempo reicht das, für eine genaue Zählung nicht.",
+          },
+          {
+            label: "Ticket- & Fahrgastdaten",
+            flow: -15,
+            trust: 0,
+            source: "ticket",
+            feedback: "Autofahrer kaufen kein Busticket. Deine Zählung bleibt bei null.",
+          },
+        ],
+        info: "Dauerzählstellen: An vielen Straßen wird rund um die Uhr gezählt, oft mit Schleifen in der Fahrbahn. Aus den Zahlen von Monaten und Jahren sieht man, wann die Rushhour beginnt, ob der Verkehr zunimmt und welche Straße ausgebaut werden sollte. Nachteil: Ist eine Schleife kaputt, muss die Fahrbahn aufgeschnitten werden.",
+      },
     ],
     report: [
-      "📱 Handy-GPS (Floating Car Data): Position + Zeit ergibt Geschwindigkeit, daraus entsteht die Live-Verkehrslage.",
-      "🧲 Induktionsschleifen: zählen Fahrzeuge an Ampeln und auf Straßen.",
-      "📷 Kameras: zählen und unterscheiden Fahrzeuge, erkennen Unfälle.",
-      "📡 Mobilfunkdaten: anonymisierte Pendlerströme für die Planung.",
-      "🚗 Fahrzeugsensoren: Notruf (eCall), Fahrverhalten, Daten für autonomes Fahren.",
-      "🎫 Ticket- & Fahrgastdaten: wer wann mit Bus und Bahn fährt.",
-      "🌦️ Wetterdaten: fließen in Stau- und Unfallprognosen mit ein.",
-      "Der Weg der Daten ist immer gleich: Sammeln → Speichern → Auswerten (oft mit KI) → Handeln.",
+      { text: "Handy-GPS (Floating Car Data): Position + Zeit ergibt Geschwindigkeit, daraus entsteht die Live-Verkehrslage.", source: "gps" },
+      { text: "Induktionsschleifen: zählen Fahrzeuge an Ampeln und auf Straßen.", source: "schleife" },
+      { text: "Kameras: zählen und unterscheiden Fahrzeuge, erkennen Unfälle.", source: "kamera" },
+      { text: "Mobilfunkdaten: anonymisierte Pendlerströme für die Planung.", source: "mobilfunk" },
+      { text: "Fahrzeugsensoren: Notruf (eCall), Fahrverhalten, Daten für autonomes Fahren.", source: "fahrzeug" },
+      { text: "Ticket- & Fahrgastdaten: wer wann mit Bus und Bahn fährt.", source: "ticket" },
+      { text: "Wetterdaten: fließen in Stau- und Unfallprognosen mit ein.", source: "wetter" },
+      { text: "Der Weg der Daten ist immer gleich: Sammeln → Speichern → Auswerten (oft mit KI) → Handeln." },
     ],
   },
 
@@ -359,7 +759,6 @@ export const SHIFTS: Shift[] = [
     events: [
       {
         id: "versicherung",
-        at: 10,
         spot: "innenstadt",
         title: "Angebot einer Versicherung",
         text: "Eine Autoversicherung will die Fahrdaten der Stadt kaufen: Wer bremst oft hart? Wer fährt zu schnell? Sie bietet 2 Millionen Euro – genug für 20 neue smarte Ampeln.",
@@ -382,7 +781,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "polizei",
-        at: 45,
         spot: "wohngebiet",
         title: "Anfrage der Polizei",
         text: "Die Polizei sucht einen Verdächtigen. Sie will alle Bewegungsdaten der letzten Woche aus dem Stadtteil Nord – von allen 8.000 Bewohnern.",
@@ -405,7 +803,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "hacker",
-        at: 80,
         spot: "kreuzung",
         title: "Hackerangriff!",
         text: "Unbekannte sind in das Ampelnetz eingedrungen. An mehreren Kreuzungen zeigen alle Ampeln Rot – die Innenstadt steht still.",
@@ -427,7 +824,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "schleichweg",
-        at: 115,
         spot: "wohngebiet",
         title: "Schleichweg durchs Wohngebiet",
         text: "Die Navi-Apps schicken tausende Autos durch eine ruhige Wohnstraße mit Kindergarten – weil sie 2 Minuten schneller ist. Die Anwohner sind wütend.",
@@ -450,7 +846,6 @@ export const SHIFTS: Shift[] = [
       },
       {
         id: "gesichter",
-        at: 145,
         spot: "bahnhof",
         title: "Gesichtserkennung am Bahnhof?",
         text: "Eine Firma bietet Kameras mit Gesichtserkennung an. Sie könnten Fahrgastströme genau messen, Schwarzfahrer erkennen und gesuchte Personen finden.",
@@ -478,15 +873,200 @@ export const SHIFTS: Shift[] = [
         ],
         info: "Gesichtserkennung ist eine der umstrittensten Technologien. Die EU hat mit dem KI-Gesetz (AI Act, 2024) die biometrische Echtzeit-Erkennung im öffentlichen Raum durch die Polizei weitgehend verboten – mit engen Ausnahmen. Ein Gegenmodell heißt Datensparsamkeit: nur so viele Daten sammeln wie nötig, zum Beispiel Personen zählen, ohne sie zu erkennen.",
       },
+      {
+        id: "ticket-app",
+        spot: "schule",
+        title: "Gratis-Ticket gegen Daten",
+        text: "Die neue Ticket-App für Schülerinnen und Schüler ist kostenlos. Dafür möchte der Anbieter rund um die Uhr den Standort speichern – auch nachts und am Wochenende.",
+        options: [
+          {
+            label: "Einverstanden – mehr Daten, bessere Fahrpläne",
+            flow: 15,
+            trust: -25,
+            source: "gps",
+            feedback: "Die Busse passen perfekt zum Stundenplan. Aber die Eltern sind entsetzt, was die App alles über ihre Kinder weiß.",
+          },
+          {
+            label: "Nur Start und Ziel der Busfahrt erlauben",
+            flow: 5,
+            trust: 5,
+            source: "ticket",
+            feedback: "Für den Fahrplan reicht das fast genauso gut. Was nach dem Aussteigen passiert, geht niemanden etwas an.",
+          },
+          {
+            label: "App ablehnen",
+            flow: -10,
+            trust: 5,
+            feedback: "Keine neuen Daten – aber viele lassen sich jetzt wieder mit dem Auto zur Schule bringen.",
+          },
+        ],
+        info: "„Kostenlos“ heißt oft: Du bezahlst mit deinen Daten. Die DSGVO verlangt deshalb Zweckbindung und Datenminimierung – es darf nur gesammelt werden, was für den genannten Zweck wirklich nötig ist. Tipp: Schau in deinem Handy nach, welche Apps deinen Standort „immer“ sehen dürfen.",
+      },
+      {
+        id: "datenleck",
+        spot: "innenstadt",
+        title: "Datenleck entdeckt",
+        text: "Ein Server war falsch eingestellt: Die Fahrten von 5.000 Menschen standen eine Woche lang offen im Internet. Bisher hat es niemand bemerkt.",
+        options: [
+          {
+            label: "Sofort melden und alle Betroffenen informieren",
+            flow: -15,
+            trust: 5,
+            feedback: "Das Telefon steht nicht still, dein Team kommt kaum zur Arbeit. Aber viele finden es gut, dass du ehrlich bist.",
+          },
+          {
+            label: "Lücke schließen und nichts sagen",
+            flow: 0,
+            trust: -25,
+            feedback: "Zwei Tage später steht es in der Zeitung. Jetzt geht es nicht mehr nur um das Leck, sondern auch um das Vertuschen.",
+          },
+        ],
+        info: "Viele Datenlecks entstehen nicht durch geniale Hacker, sondern durch einfache Fehler. Nach der DSGVO muss ein Datenleck in der Regel innerhalb von 72 Stunden der Aufsichtsbehörde gemeldet werden. Besteht ein hohes Risiko für die Betroffenen, müssen auch sie informiert werden.",
+      },
+      {
+        id: "city-maut",
+        spot: "innenstadt",
+        title: "Maut für die Innenstadt?",
+        text: "Wer mit dem Auto in die Innenstadt fährt, soll künftig zahlen. Kameras würden dafür jedes Kennzeichen erfassen.",
+        options: [
+          {
+            label: "Einführen und alle Fahrten ein Jahr lang speichern",
+            flow: 15,
+            trust: -25,
+            source: "kamera",
+            feedback: "Die Innenstadt ist frei. Aber jetzt ist gespeichert, wer wann in die Stadt gefahren ist.",
+          },
+          {
+            label: "Einführen, Kennzeichen nach dem Bezahlen sofort löschen",
+            flow: 10,
+            trust: -10,
+            source: "kamera",
+            feedback: "Weniger Autos, weniger Daten. Trotzdem ärgern sich viele über die Kosten und die Kameras.",
+          },
+          {
+            label: "Keine Maut",
+            flow: -10,
+            trust: 5,
+            feedback: "Niemand wird erfasst. Dafür bleibt die Innenstadt jeden Morgen voll.",
+          },
+        ],
+        info: "In London und Stockholm gibt es eine solche Maut schon lange, Kameras lesen dort die Kennzeichen. In beiden Städten ging der Autoverkehr nach der Einführung deutlich zurück. Der Haken: Die gleiche Technik kann auch Bewegungsprofile erstellen. Entscheidend ist, was gespeichert wird – und wie lange.",
+      },
+      {
+        id: "ki-radfahrer",
+        spot: "kreuzung",
+        title: "Die KI übersieht Radfahrer",
+        text: "Die neue Ampel-KI macht den Verkehr viel flüssiger. Doch bei Dunkelheit erkennt sie viele Radfahrer nicht – sie bekommen minutenlang kein Grün.",
+        options: [
+          {
+            label: "KI abschalten, bis sie mit besseren Daten trainiert ist",
+            flow: -15,
+            trust: 10,
+            feedback: "Der Verkehr wird erst einmal zäher. Dafür kommen wieder alle sicher über die Kreuzung.",
+          },
+          {
+            label: "Weiterlaufen lassen – für die meisten funktioniert sie",
+            flow: 10,
+            trust: -20,
+            source: "kamera",
+            feedback: "Die Autos rollen. Aber Radfahrer fahren jetzt aus Frust bei Rot, und es wird gefährlich.",
+          },
+          {
+            label: "KI behalten, aber Druckknöpfe für Radfahrer nachrüsten",
+            flow: -5,
+            trust: 0,
+            feedback: "Eine einfache Lösung, die funktioniert. Der Umbau kostet allerdings Zeit, und Radfahrer müssen jedes Mal anhalten.",
+          },
+        ],
+        info: "Eine KI lernt aus Beispielen. Wurde sie vor allem mit Bildern von Autos bei Tageslicht trainiert, erkennt sie Radfahrer im Dunkeln schlecht. Solche Verzerrungen nennt man „Bias“. Deshalb muss man KI-Systeme mit vielfältigen Daten trainieren und prüfen, für wen sie nicht gut funktionieren.",
+      },
+      {
+        id: "tech-konzern",
+        spot: "kreuzung",
+        title: "Geschenk vom Tech-Konzern",
+        text: "Ein großer Konzern will der Stadt seine Verkehrs-Software schenken. Bedingung: Alle Daten liegen auf seinen Servern, und nur er kennt den Algorithmus.",
+        options: [
+          {
+            label: "Annehmen – moderner geht es nicht",
+            flow: 15,
+            trust: -20,
+            feedback: "Alles läuft wie geschmiert. Doch niemand in der Stadt kann erklären, wie die Software entscheidet – und ein Wechsel wäre sehr teuer.",
+          },
+          {
+            label: "Ablehnen und ein eigenes, offenes System aufbauen",
+            flow: -15,
+            trust: 10,
+            feedback: "Das dauert und kostet Geld. Aber die Stadt behält die Kontrolle über ihre Daten.",
+          },
+          {
+            label: "Nur mit Vertrag: Daten bleiben bei der Stadt",
+            flow: -5,
+            trust: 5,
+            feedback: "Die Verhandlungen ziehen sich, und einige Funktionen fallen weg. Dafür gehören die Daten weiter der Stadt.",
+          },
+        ],
+        info: "Wer alle Daten und die Software besitzt, hat viel Macht. Macht sich eine Stadt von einer einzigen Firma abhängig, kann diese später Preise und Regeln bestimmen. Das nennt man „Lock-in-Effekt“. Offene Standards und klare Verträge helfen dagegen.",
+      },
+      {
+        id: "buslinie-streichen",
+        spot: "wohngebiet",
+        title: "Algorithmus streicht Buslinie",
+        text: "Laut App-Daten nutzt kaum jemand die Linie 12. Der Algorithmus will sie streichen. Aber: In der Gegend wohnen viele ältere Menschen, die gar keine App haben.",
+        options: [
+          {
+            label: "Dem Algorithmus folgen und die Linie streichen",
+            flow: 10,
+            trust: -20,
+            source: "ticket",
+            feedback: "Die frei gewordenen Busse helfen anderswo. Aber viele Ältere kommen nicht mehr zum Arzt oder zum Einkaufen.",
+          },
+          {
+            label: "Linie behalten und vor Ort nachfragen",
+            flow: -10,
+            trust: 10,
+            feedback: "Die Befragung zeigt: Die Linie wird gebraucht – ihre Fahrgäste kaufen nur Papiertickets. Anderswo fehlen dafür Busse.",
+          },
+        ],
+        info: "Daten zeigen nie die ganze Wirklichkeit, sondern nur das, was gemessen wurde. Wer kein Smartphone hat, kommt in App-Daten nicht vor. Entscheidet man nur danach, werden genau diese Menschen benachteiligt. Deshalb sollten am Ende Menschen entscheiden und fragen: Wer fehlt in den Daten?",
+      },
+      {
+        id: "open-data",
+        spot: "bahnhof",
+        title: "Daten für die Forschung",
+        text: "Eine Universität bittet um die Daten aller Taxifahrten des letzten Jahres, um Staus zu erforschen. Die Daten sollen frei im Internet stehen – natürlich ohne Namen.",
+        options: [
+          {
+            label: "Alle Einzelfahrten ohne Namen veröffentlichen",
+            flow: 15,
+            trust: -20,
+            source: "gps",
+            feedback: "Die Forschung liefert tolle Ergebnisse. Doch ein Blogger findet heraus, welche Fahrten zu bekannten Personen gehören.",
+          },
+          {
+            label: "Nur zusammengefasste Zahlen pro Stadtteil und Stunde",
+            flow: 5,
+            trust: 5,
+            source: "gps",
+            feedback: "Weniger genau, aber für die Stauforschung brauchbar – und keine einzelne Fahrt ist mehr erkennbar.",
+          },
+          {
+            label: "Gar nichts herausgeben",
+            flow: -10,
+            trust: 5,
+            feedback: "Sicher ist sicher. Aber die Forschung kann der Stadt jetzt auch nicht helfen.",
+          },
+        ],
+        info: "Das ist wirklich passiert: 2014 wurden Daten von über 170 Millionen Taxifahrten in New York öffentlich. Die Taxinummern waren nur schlecht verschlüsselt und ließen sich schnell zurückrechnen. Mit Fotos von Prominenten beim Einsteigen konnte man sogar deren Fahrten finden. Den Namen zu löschen reicht also nicht.",
+      },
     ],
     report: [
-      "✅ Weniger Stau, kürzere Wege, weniger Abgase und CO₂.",
-      "✅ Mehr Sicherheit: schnellere Rettung, weniger Unfälle, Ausfälle werden früh erkannt.",
-      "✅ Bessere Planung von Straßen, Bus und Bahn – Geld wird da eingesetzt, wo es gebraucht wird.",
-      "❌ Datenschutz: Bewegungsdaten verraten sehr viel über einzelne Menschen.",
-      "❌ Missbrauch: Daten können verkauft oder zur Überwachung genutzt werden.",
-      "❌ Angreifbarkeit: Vernetzte Systeme können gehackt werden oder ausfallen.",
-      "❌ Algorithmen können falsch liegen oder ungerecht sein, wenn Daten fehlen oder falsch sind.",
+      { text: "Weniger Stau, kürzere Wege, weniger Abgase und CO₂.", kind: "pro" },
+      { text: "Mehr Sicherheit: schnellere Rettung, weniger Unfälle, Ausfälle werden früh erkannt.", kind: "pro" },
+      { text: "Bessere Planung von Straßen, Bus und Bahn – Geld wird da eingesetzt, wo es gebraucht wird.", kind: "pro" },
+      { text: "Datenschutz: Bewegungsdaten verraten sehr viel über einzelne Menschen.", kind: "con" },
+      { text: "Missbrauch: Daten können verkauft oder zur Überwachung genutzt werden.", kind: "con" },
+      { text: "Angreifbarkeit: Vernetzte Systeme können gehackt werden oder ausfallen.", kind: "con" },
+      { text: "Algorithmen können falsch liegen oder ungerecht sein, wenn Daten fehlen oder falsch sind.", kind: "con" },
     ],
   },
 ];

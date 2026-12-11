@@ -3,7 +3,7 @@
 import { useEffect, useReducer, useState } from "react";
 import { ControlRoom } from "@/components/ControlRoom";
 import { Finale } from "@/components/Finale";
-import { BriefingScreen, FeedbackScreen, GameOverScreen, ReportScreen, StartScreen } from "@/components/Screens";
+import { BriefingScreen, GameOverScreen, ReportScreen, StartScreen } from "@/components/Screens";
 import { gameReducer, initialState } from "@/lib/game";
 import { playAlarm, setMuted } from "@/lib/sound";
 
@@ -58,13 +58,15 @@ export default function GamePage() {
           setMutedState(!muted);
         }}
         onChoose={(index) => dispatch({ type: "choose", index })}
+        onContinue={() => dispatch({ type: "continue" })}
       />
-      {state.phase === "start" && <StartScreen onStart={(name) => dispatch({ type: "start", name })} />}
+      {state.phase === "start" && (
+        <StartScreen
+          onStart={(name) => dispatch({ type: "start", name, seed: Math.floor(Math.random() * 2 ** 32) })}
+        />
+      )}
       {state.phase === "briefing" && (
         <BriefingScreen shift={state.shift} onBegin={() => dispatch({ type: "beginShift" })} />
-      )}
-      {state.phase === "feedback" && state.outcome && (
-        <FeedbackScreen outcome={state.outcome} onContinue={() => dispatch({ type: "continue" })} />
       )}
       {state.phase === "report" && (
         <ReportScreen shift={state.shift} onNext={() => dispatch({ type: "nextShift" })} />
